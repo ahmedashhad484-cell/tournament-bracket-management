@@ -2,12 +2,13 @@ using System;
 using System.Runtime.InteropServices;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Xaml;
+using Microsoft.Windows.ApplicationModel.DynamicDependency;
 
 namespace TournamentBracketManager
 {
     /// <summary>
-    /// Custom entry point so the app shows a visible error dialog
-    /// instead of silently crashing when something goes wrong.
+    /// Custom entry point that replicates the auto-generated Main but adds
+    /// visible error dialogs instead of silent crashes.
     /// Requires DISABLE_XAML_GENERATED_MAIN in the csproj.
     /// </summary>
     public static class Program
@@ -26,6 +27,17 @@ namespace TournamentBracketManager
             {
                 WinRT.ComWrappersSupport.InitializeComWrappers();
 
+                // ── THIS WAS THE MISSING PIECE ──
+                // For unpackaged WinUI 3 apps, the Windows App SDK bootstrapper
+                // MUST be initialized before any WinUI types are used.
+                // Without this call, COM classes are never registered and the
+                // app silently crashes with REGDB_E_CLASSNOTREG (0x80040154).
+                //
+                // Version 0x00010008 = Windows App SDK 1.8
+                // The auto-generated Main includes this, but since we use
+                // DISABLE_XAML_GENERATED_MAIN, we must call it manually.
+                Bootstrap.Initialize(0x00010008);
+
                 Application.Start((p) =>
                 {
                     var context = new DispatcherQueueSynchronizationContext(
@@ -33,6 +45,9 @@ namespace TournamentBracketManager
                     System.Threading.SynchronizationContext.SetSynchronizationContext(context);
                     new App();
                 });
+
+                // Clean shutdown of the bootstrapper
+                Bootstrap.Shutdown();
             }
             catch (Exception ex)
             {
