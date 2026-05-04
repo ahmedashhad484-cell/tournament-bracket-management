@@ -10,6 +10,10 @@ on:
 permissions:
   contents: write
 
+env:
+  PROJECT: TournamentBracketManager\TournamentBracketManager\TournamentBracketManager.csproj
+  PUBLISH_DIR: publish
+
 jobs:
   build:
     runs-on: windows-latest
@@ -23,7 +27,6 @@ jobs:
         with:
           dotnet-version: 8.0.x
 
-      # Create appsettings.json from GitHub Secrets
       - name: Create appsettings.json
         shell: pwsh
         run: |
@@ -36,19 +39,40 @@ jobs:
             Set-Content "TournamentBracketManager\TournamentBracketManager\appsettings.json"
 
       - name: Restore
-        run: dotnet restore TournamentBracketManager\TournamentBracketManager\TournamentBracketManager.csproj
+        run: dotnet restore ${{ env.PROJECT }}
 
+      # Publish WITHOUT -o flag so WinUI 3 MSBuild targets copy all native DLLs correctly
       - name: Publish (self-contained x64)
         run: >
-          dotnet publish
-          TournamentBracketManager\TournamentBracketManager\TournamentBracketManager.csproj
+          dotnet publish ${{ env.PROJECT }}
           -c Release
           -r win-x64
           --self-contained
           -p:Platform=x64
-          -o publish
 
-      # ── Download runtime prerequisites for the installer ──
+      # Copy the publish output to a known location for Inno Setup
+      - name: Locate and copy publish output
+        shell: pwsh
+        run: |
+          $publishPath = Get-ChildItem -Path "TournamentBracketManager\TournamentBracketManager\bin" -Recurse -Directory -Filter "publish" | Select-Object -First 1
+          Write-Host "Found publish at: $($publishPath.FullName)"
+          Write-Host "Files: $((Get-ChildItem $publishPath.FullName -Recurse -File).Count)"
+          
+          # Verify critical DLLs exist
+          $exe = Join-Path $publishPath.FullName "TournamentBracketManager.exe"
+          $uiXaml = Get-ChildItem $publishPath.FullName -Filter "Microsoft.ui.xaml.dll" -Recurse
+          $bootstrap = Get-ChildItem $publishPath.FullName -Filter "Microsoft.WindowsAppRuntime.Bootstrap.dll" -Recurse
+          
+          Write-Host "EXE exists: $(Test-Path $exe)"
+          Write-Host "Microsoft.ui.xaml.dll found: $($uiXaml.Count -gt 0)"
+          Write-Host "Bootstrap.dll found: $($bootstrap.Count -gt 0)"
+          
+          # Copy to known publish/ folder
+          Copy-Item -Path "$($publishPath.FullName)\*" -Destination "publish" -Recurse -Force
+          New-Item -ItemType Directory -Force -Path "publish" | Out-Null
+          Copy-Item -Path "$($publishPath.FullName)\*" -Destination "publish\" -Recurse -Force
+
+      # ── Download runtime prerequisites ──
 
       - name: Download VC++ Redistributable
         shell: pwsh
