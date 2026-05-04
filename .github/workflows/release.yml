@@ -67,8 +67,8 @@ jobs:
           Write-Host "Microsoft.ui.xaml.dll found: $($uiXaml.Count -gt 0)"
           Write-Host "Bootstrap.dll found: $($bootstrap.Count -gt 0)"
           
-          # Copy to known publish/ folder
-          Copy-Item -Path "$($publishPath.FullName)\*" -Destination "publish" -Recurse -Force
+          # Copy to known publish/ folder for Inno Setup
+          if (Test-Path "publish") { Remove-Item "publish" -Recurse -Force }
           New-Item -ItemType Directory -Force -Path "publish" | Out-Null
           Copy-Item -Path "$($publishPath.FullName)\*" -Destination "publish\" -Recurse -Force
 
