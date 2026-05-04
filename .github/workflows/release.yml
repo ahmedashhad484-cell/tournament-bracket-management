@@ -13,7 +13,7 @@ permissions:
 jobs:
   build:
     runs-on: windows-latest
-    
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -27,15 +27,13 @@ jobs:
       - name: Create appsettings.json
         shell: pwsh
         run: |
-          $json = @"
-          {
-            "Supabase": {
-              "Url": "${{ secrets.SUPABASE_URL }}",
-              "AnonKey": "${{ secrets.SUPABASE_ANON_KEY }}"
+          @{
+            Supabase = @{
+              Url     = "${{ secrets.SUPABASE_URL }}"
+              AnonKey = "${{ secrets.SUPABASE_ANON_KEY }}"
             }
-          }
-          "@
-          Set-Content -Path "TournamentBracketManager\TournamentBracketManager\appsettings.json" -Value $json
+          } | ConvertTo-Json -Depth 3 |
+            Set-Content "TournamentBracketManager\TournamentBracketManager\appsettings.json"
 
       - name: Restore
         run: dotnet restore TournamentBracketManager\TournamentBracketManager\TournamentBracketManager.csproj
@@ -50,13 +48,27 @@ jobs:
           -p:Platform=x64
           -o publish
 
+      # ── Download runtime prerequisites for the installer ──
+
+      - name: Download VC++ Redistributable
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path "installer\redist"
+          Invoke-WebRequest -Uri "https://aka.ms/vs/17/release/vc_redist.x64.exe" `
+            -OutFile "installer\redist\vc_redist.x64.exe"
+
+      - name: Download Windows App SDK Runtime
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri "https://aka.ms/windowsappsdk/1.8/latest/windowsappruntimeinstall-x64.exe" `
+            -OutFile "installer\redist\windowsappruntimeinstall-x64.exe"
+
       # ── Release steps (only on version tags) ──
 
       - name: Build Installer (Inno Setup)
         if: startsWith(github.ref, 'refs/tags/v')
         shell: pwsh
         run: |
-          # Inno Setup is pre-installed on windows-latest runners
           & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "installer\setup.iss"
 
       - name: Upload Build Artifact

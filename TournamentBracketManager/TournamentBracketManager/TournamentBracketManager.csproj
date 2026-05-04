@@ -11,8 +11,8 @@
     <UseWinUI>true</UseWinUI>
     <!-- Run as unpackaged app so WinUI 3 COM classes self-register without MSIX -->
     <WindowsPackageType>None</WindowsPackageType>
-    <!-- Bundle the Windows App SDK runtime so target machine needs NOTHING installed -->
-    <WindowsAppSDKSelfContained>true</WindowsAppSDKSelfContained>
+    <!-- Custom Main for visible error dialogs instead of silent crashes -->
+    <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <ApplicationIcon>Assets\AppIcon.ico</ApplicationIcon>
