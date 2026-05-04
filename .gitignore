@@ -1,0 +1,44 @@
+# ── Build outputs ──
+bin/
+obj/
+[Bb]uild/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+ARM64/
+publish/
+
+# ── Visual Studio ──
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.csproj.user
+
+# ── NuGet ──
+packages/
+*.nupkg
+project.lock.json
+
+# ── Windows App SDK / MSIX ──
+AppPackages/
+BundleArtifacts/
+*.appx
+*.msix
+*.appxbundle
+*.msixbundle
+
+# ── Installer output ──
+installer/Output/
+
+# ── OS files ──
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.DS_Store
+
+# ── Secrets (never commit your real keys) ──
+appsettings.json
+update_runs.py
