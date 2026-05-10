@@ -9,6 +9,10 @@
 ; Place your 164x314 BMP file in the Installer folder
 #define MyAppSidebar "installer_sidebar.bmp"
 
+#ifndef BuildArch
+#define BuildArch "x64"
+#endif
+
 [Setup]
 AppId={{613AF17C-F41A-43CE-96BB-D883D9A83351}
 AppName={#MyAppName}
@@ -17,6 +21,11 @@ AppPublisher={#MyAppPublisher}
 DefaultDirName={autopf}\{#MyAppName}
 DefaultGroupName={#MyAppName}
 AllowNoIcons=yes
+ArchitecturesAllowed={#BuildArch}
+#if BuildArch == "x64"
+ArchitecturesInstallIn64BitMode=x64
+#endif
+UninstallDisplayIcon={app}\{#MyAppExeName}
 
 ; Visuals
 SetupIconFile={#MyAppIcon}
@@ -26,7 +35,7 @@ WizardStyle=modern
 #endif
 Compression=lzma2/ultra64
 SolidCompression=yes
-OutputBaseFilename=TournamentBracketManager_Setup
+OutputBaseFilename=TournamentBracketManager_Setup_{#BuildArch}
 OutputDir=Output
 DisableWelcomePage=no
 

@@ -9,7 +9,7 @@ using System.Collections.Generic;
 
 namespace TournamentBracketManager.Views
 {
-    public class FixtureViewModel
+    public class FixtureItemViewModel
     {
         public Fixture Original { get; set; } = null!;
         public int RoundNumber => Original.RoundNumber;
@@ -96,7 +96,7 @@ namespace TournamentBracketManager.Views
                 var fixtureService = new FixtureService();
                 List<Fixture> fixtures = await fixtureService.GetByTournamentAsync(selected.Id!);
                 
-                var viewModels = new List<FixtureViewModel>();
+                var viewModels = new List<FixtureItemViewModel>();
                 foreach (var f in fixtures)
                 {
                     string teamA = "TBD";
@@ -110,7 +110,7 @@ namespace TournamentBracketManager.Views
 
                     string matchText = f.IsBye ? $"{teamA} (Bye)" : $"{teamA} vs {teamB}";
                     
-                    viewModels.Add(new FixtureViewModel
+                    viewModels.Add(new FixtureItemViewModel
                     {
                         Original = f,
                         MatchText = matchText
@@ -191,7 +191,7 @@ namespace TournamentBracketManager.Views
             // Only admin/referee can enter results
             if (!SessionManager.IsReferee()) return;
 
-            var vm = e.ClickedItem as FixtureViewModel;
+            var vm = e.ClickedItem as FixtureItemViewModel;
             var fixture = vm?.Original ?? e.ClickedItem as Fixture;
             if (fixture == null) return;
             if (fixture.IsBye) return;
