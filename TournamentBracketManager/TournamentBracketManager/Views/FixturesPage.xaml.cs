@@ -9,6 +9,14 @@ using System.Collections.Generic;
 
 namespace TournamentBracketManager.Views
 {
+    public class FixtureViewModel
+    {
+        public Fixture Original { get; set; } = null!;
+        public int RoundNumber => Original.RoundNumber;
+        public string Status => Original.Status ?? "";
+        public string MatchText { get; set; } = "";
+    }
+
     public sealed partial class FixturesPage : Page
     {
         private List<Tournament> _tournaments = new List<Tournament>();
@@ -87,7 +95,29 @@ namespace TournamentBracketManager.Views
 
                 var fixtureService = new FixtureService();
                 List<Fixture> fixtures = await fixtureService.GetByTournamentAsync(selected.Id!);
-                FixtureList.ItemsSource = fixtures;
+                
+                var viewModels = new List<FixtureViewModel>();
+                foreach (var f in fixtures)
+                {
+                    string teamA = "TBD";
+                    string teamB = "TBD";
+                    
+                    var ta = _teams.Find(t => t.Id == f.TeamAId);
+                    if (ta != null) teamA = ta.Name ?? "Team A";
+                    
+                    var tb = _teams.Find(t => t.Id == f.TeamBId);
+                    if (tb != null) teamB = tb.Name ?? "Team B";
+
+                    string matchText = f.IsBye ? $"{teamA} (Bye)" : $"{teamA} vs {teamB}";
+                    
+                    viewModels.Add(new FixtureViewModel
+                    {
+                        Original = f,
+                        MatchText = matchText
+                    });
+                }
+
+                FixtureList.ItemsSource = viewModels;
             }
             catch (Exception ex)
             {
@@ -161,7 +191,8 @@ namespace TournamentBracketManager.Views
             // Only admin/referee can enter results
             if (!SessionManager.IsReferee()) return;
 
-            var fixture = e.ClickedItem as Fixture;
+            var vm = e.ClickedItem as FixtureViewModel;
+            var fixture = vm?.Original ?? e.ClickedItem as Fixture;
             if (fixture == null) return;
             if (fixture.IsBye) return;
 

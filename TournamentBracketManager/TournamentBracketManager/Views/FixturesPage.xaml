@@ -72,7 +72,7 @@
                             <TextBlock Grid.Column="1" x:Name="MatchText"
                                        VerticalAlignment="Center"
                                        Style="{StaticResource BodyTextBlockStyle}"
-                                       Text="{Binding TeamAId}" />
+                                       Text="{Binding MatchText}" />
                             <Border Grid.Column="2" CornerRadius="4"
                                     Padding="8,4"
                                     Background="{ThemeResource SubtleFillColorSecondaryBrush}">
